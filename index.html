@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mausam — Real-Time Indian Weather Dashboard</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Mausam is a highly interactive, simulated real-time weather dashboard for major Indian cities with realistic weather physics, glassmorphic UI, and live indicators.">
+  <meta name="keywords" content="Mausam, Weather Dashboard, Indian Climate, Simulation, HTML CSS JS, Glassmorphism">
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-auto">
+  <!-- Fullscreen Dynamic Background Canvas -->
+  <canvas id="effectsCanvas"></canvas>
+  <div class="sky-clouds-overlay" id="cloudsOverlay"></div>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Weather Alert Carousel Banner -->
+    <div class="alert-banner-container" id="alertBannerContainer">
+      <!-- Alerts will be dynamically rendered here -->
+    </div>
+
+    <!-- Main Header Navigation -->
+    <header class="main-header glass-card">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 64 64" width="40" height="40" class="pulse-icon">
+            <defs>
+              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF9933" />
+                <stop offset="50%" stop-color="#FFFFFF" />
+                <stop offset="100%" stop-color="#128807" />
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="16" fill="url(#logoGrad)" />
+            <path d="M42 38a10 10 0 0 0-10-10 10 10 0 0 0-8.8 5.2 6 6 0 0 0-4.2 5.8c0 3.3 2.7 6 6 6h15a6 6 0 0 0 2-11.7z" fill="rgba(255,255,255,0.9)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mausam</h1>
+          <span class="demo-badge">Simulated Demo Mode</span>
+        </div>
+      </div>
+
+      <!-- Controls and Switches -->
+      <div class="header-controls">
+        <!-- City Dropdown Switcher -->
+        <div class="control-group city-selector-group">
+          <label for="citySelector" class="sr-only">Select City</label>
+          <select id="citySelector" class="city-dropdown glass-input">
+            <option value="Delhi">Delhi, DL</option>
+            <option value="Mumbai">Mumbai, MH</option>
+            <option value="Bengaluru">Bengaluru, KA</option>
+            <option value="Kolkata">Kolkata, WB</option>
+            <option value="Chennai">Chennai, TN</option>
+            <option value="Jaipur">Jaipur, RJ</option>
+            <option value="Srinagar">Srinagar, JK</option>
+            <option value="Guwahati">Guwahati, AS</option>
+            <option value="Pune">Pune, MH</option>
+            <option value="Indore">Indore, MP</option>
+            <option value="Hyderabad">Hyderabad, TS</option>
+            <option value="Ahmedabad">Ahmedabad, GJ</option>
+            <option value="Kochi">Kochi, KL</option>
+          </select>
+          <button id="refreshBtn" class="refresh-btn" title="Force Refresh Weather Data">
+            <span class="refresh-icon">🔄</span>
+          </button>
+        </div>
+
+        <!-- Metric/Imperial Unit Selector -->
+        <div class="control-group">
+          <div class="unit-toggle-btn-group" id="unitToggleContainer">
+            <button class="unit-btn active" data-unit="C" title="Celsius (°C)">°C</button>
+            <button class="unit-btn" data-unit="F" title="Fahrenheit (°F)">°F</button>
+          </div>
+        </div>
+
+        <!-- 3-Way Mode Toggle -->
+        <div class="control-group">
+          <div class="theme-toggle-3way" id="themeToggleContainer">
+            <button class="theme-btn active" data-theme="auto" title="Auto (Time-based)">Auto</button>
+            <button class="theme-btn" data-theme="light" title="Light Mode">☀️</button>
+            <button class="theme-btn" data-theme="dark" title="Dark Mode">🌙</button>
+          </div>
+        </div>
+
+        <!-- Settings Settings Gear Button -->
+        <button class="settings-trigger-btn glass-btn" id="openSettingsBtn" title="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid Layout -->
+    <main class="dashboard-grid">
+
+      <!-- HERO CARD: Main Current Weather Panel -->
+      <section class="grid-card hero-card glass-card skeleton-container" id="heroCard">
+        <div class="parallax-container" id="parallaxContainer">
+          <div class="hero-top">
+            <div class="location-details">
+              <h2 class="city-name skeleton skeleton-text" id="dispCity">Mumbai</h2>
+              <p class="date-string skeleton skeleton-text" id="dispDate">Saturday, 11 July 2026</p>
+            </div>
+            <div class="simulation-indicator skeleton skeleton-badge" id="simBadge">
+              <span class="live-dot animate-ping"></span> Live updates active
+            </div>
+          </div>
+
+          <div class="hero-main">
+            <!-- Animated Custom Weather Icon Component -->
+            <div class="weather-icon-wrapper skeleton" id="heroIconWrapper">
+              <!-- Animated SVG inserted dynamically -->
+              <div class="weather-icon-parallax" id="weatherIconParallax">
+                <svg id="primaryWeatherSvg" viewBox="0 0 100 100" class="weather-svg"></svg>
+              </div>
+            </div>
+
+            <div class="temp-readout-group">
+              <div class="temperature-container skeleton skeleton-text" id="tempTextContainer">
+                <span class="temp-val" id="dispTemp">29</span>
+                <span class="temp-unit" id="dispTempUnit">°C</span>
+              </div>
+              <p class="weather-desc skeleton skeleton-text" id="dispCondition">Heavy Monsoon Rain</p>
+            </div>
+          </div>
+
+          <div class="hero-footer">
+            <div class="feels-like-box skeleton skeleton-text" id="feelsLikeContainer">
+              <span class="label">Feels like:</span>
+              <span class="value" id="dispFeelsLike">34°C</span>
+              <span class="comfort-tag muggy" id="dispComfortIndex">Muggy</span>
+            </div>
+            <div class="last-updated skeleton skeleton-text" id="lastUpdatedContainer">
+              Last updated: <span id="dispLastUpdated">10:32:59 AM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hourly Mini-Timeline Scroll List -->
+        <div class="hourly-forecast-timeline skeleton-container">
+          <h3 class="section-title skeleton skeleton-text">Hourly Forecast</h3>
+          <div class="timeline-scroll-strip" id="hourlyTimelineStrip">
+            <!-- Hourly Cards generated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-DAY FORECAST STRIP CARD -->
+      <section class="grid-card forecast-card glass-card skeleton-container" id="forecastCard">
+        <h3 class="card-title skeleton skeleton-text">5-Day Forecast</h3>
+        <div class="forecast-strip" id="forecastStrip">
+          <!-- 5 Columns representing 5 forecast days -->
+        </div>
+
+        <!-- Weekly Trend Sparkline SVG Container -->
+        <div class="weekly-trend-container">
+          <h4 class="sparkline-title">Temperature Trend (°C)</h4>
+          <div class="sparkline-wrapper" id="sparklineWrapper">
+            <svg id="sparklineSvg" viewBox="0 0 500 100" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="sparklineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(255, 153, 51, 0.4)" />
+                  <stop offset="100%" stop-color="rgba(255, 153, 51, 0.0)" />
+                </linearGradient>
+              </defs>
+              <!-- Areas and lines drawn via JavaScript -->
+              <path id="sparklineArea" d="" fill="url(#sparklineGrad)" />
+              <path id="sparklinePath" d="" fill="none" stroke="var(--primary-color, #ff9933)" stroke-width="3" />
+              <g id="sparklinePoints"></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- AQI COMPONENT CARD (Tap to Flip) -->
+      <section class="grid-card aqi-card glass-card flip-card skeleton-container" id="aqiCardContainer">
+        <div class="flip-card-inner" id="aqiFlipInner">
+          <!-- Front Face -->
+          <div class="flip-card-front">
+            <div class="aqi-header">
+              <h3 class="card-title">Air Quality Index</h3>
+              <button class="flip-btn" id="flipToBackBtn" title="View breakdown">Breakdown ⟳</button>
+            </div>
+            
+            <div class="aqi-display">
+              <div class="aqi-gauge-wrapper">
+                <svg class="aqi-gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40" />
+                  <circle class="gauge-fill" id="aqiGaugeFill" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251" />
+                </svg>
+                <div class="aqi-value-box">
+                  <span class="aqi-num" id="dispAqiNum">92</span>
+                  <span class="aqi-label">AQI</span>
+                </div>
+              </div>
+
+              <div class="aqi-status-box">
+                <span class="aqi-status-badge aqi-satisfactory" id="dispAqiCategory">Satisfactory</span>
+                <p class="aqi-desc" id="dispAqiAdvisory">Satisfactory air quality; minor breathing discomfort may occur for sensitive individuals.</p>
+              </div>
+            </div>
+
+            <div class="aqi-footer">
+              <span class="advisory-tag warning-pulse" id="aqiAdvisoryTag">CPCB Standards Apply</span>
+            </div>
+          </div>
+
+          <!-- Back Face (Pollutants Breakdown) -->
+          <div class="flip-card-back">
+            <div class="aqi-header">
+              <h3 class="card-title">Pollutants Breakdown</h3>
+              <button class="flip-btn" id="flipToFrontBtn" title="Back to AQI">Overview ⟳</button>
+            </div>
+
+            <div class="pollutant-bars-list">
+              <div class="pollutant-row">
+                <div class="pollutant-meta">
+                  <span class="pol-name">PM2.5</span>
+                  <span class="pol-val" id="valPm25">34 µg/m³</span>
+                </div>
+                <div class="bar-container"><div class="bar-fill" id="barPm25" style="width: 50%;"></div></div>
+              </div>
+
+              <div class="pollutant-row">
+                <div class="pollutant-meta">
+                  <span class="pol-name">PM10</span>
+                  <span class="pol-val" id="valPm10">68 µg/m³</span>
+                </div>
+                <div class="bar-container"><div class="bar-fill" id="barPm10" style="width: 45%;"></div></div>
+              </div>
+
+              <div class="pollutant-row">
+                <div class="pollutant-meta">
+                  <span class="pol-name">NO₂</span>
+                  <span class="pol-val" id="valNo2">21 µg/m³</span>
+                </div>
+                <div class="bar-container"><div class="bar-fill" id="barNo2" style="width: 25%;"></div></div>
+              </div>
+
+              <div class="pollutant-row">
+                <div class="pollutant-meta">
+                  <span class="pol-name">O₃</span>
+                  <span class="pol-val" id="valO3">45 µg/m³</span>
+                </div>
+                <div class="bar-container"><div class="bar-fill" id="barO3" style="width: 30%;"></div></div>
+              </div>
+            </div>
+            
+            <div class="aqi-back-footer">
+              <span class="details-caption">Values simulated relative to safe exposure thresholds.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WIND COMPASS CARD -->
+      <section class="grid-card compass-card glass-card skeleton-container" id="windCard">
+        <h3 class="card-title">Wind Direction & Speed</h3>
+        <div class="compass-content">
+          <!-- Compass Dial SVG -->
+          <div class="compass-dial-wrapper">
+            <svg class="compass-svg" viewBox="0 0 120 120">
+              <circle class="compass-ring" cx="60" cy="60" r="50" />
+              <text x="60" y="22" class="dir-lbl">N</text>
+              <text x="60" y="106" class="dir-lbl">S</text>
+              <text x="18" y="64" class="dir-lbl">W</text>
+              <text x="102" y="64" class="dir-lbl">E</text>
+              
+              <!-- Easing needle group -->
+              <g id="compassNeedle" class="needle-group">
+                <polygon points="60,20 65,60 55,60" fill="var(--danger-color, #ff4d4d)" />
+                <polygon points="60,100 65,60 55,60" fill="#bbb" />
+                <circle cx="60" cy="60" r="6" fill="#fff" stroke="#333" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="wind-readings">
+            <div class="wind-speed-main">
+              <span class="speed-num" id="dispWindSpeed">18</span>
+              <span class="speed-unit">km/h</span>
+            </div>
+            <div class="wind-dir-text" id="dispWindDirection">WNW (285°)</div>
+            <div class="wind-gusts">
+              <span class="lbl">Gusts:</span>
+              <span class="val" id="dispWindGust">26 km/h</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUNRISE / SUNSET ARC CARD -->
+      <section class="grid-card sun-card glass-card skeleton-container" id="sunCard">
+        <h3 class="card-title">Sunrise & Sunset</h3>
+        <div class="sun-arc-content">
+          <div class="arc-container">
+            <svg class="sun-arc-svg" viewBox="0 0 200 100">
+              <defs>
+                <!-- Arc gradient -->
+                <linearGradient id="arcGlow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(255, 153, 51, 0.2)" />
+                  <stop offset="100%" stop-color="rgba(255, 153, 51, 0.0)" />
+                </linearGradient>
+                <linearGradient id="goldenHourGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ff9933" stop-opacity="0.6"/>
+                  <stop offset="15%" stop-color="#ff9933" stop-opacity="0.0"/>
+                  <stop offset="85%" stop-color="#ff9933" stop-opacity="0.0"/>
+                  <stop offset="100%" stop-color="#ff9933" stop-opacity="0.6"/>
+                </linearGradient>
+              </defs>
+              
+              <!-- Semicircle arc -->
+              <path class="arc-path-bg" d="M20,90 A80,80 0 0,1 180,90" />
+              <!-- Highlight golden hour zones (first & last ~15% of daylight path) -->
+              <path class="arc-path-bg" d="M20,90 A80,80 0 0,1 180,90" stroke="url(#goldenHourGrad)" stroke-width="4" stroke-linecap="round" />
+              
+              <!-- Sun indicator node -->
+              <circle id="sunIndicator" cx="100" cy="50" r="7" class="sun-indicator-dot" />
+              
+              <!-- Base horizon line -->
+              <line x1="10" y1="90" x2="190" y2="90" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+            </svg>
+          </div>
+
+          <div class="sun-timings-grid">
+            <div class="timing-col">
+              <span class="icon">🌅</span>
+              <span class="label">Sunrise</span>
+              <span class="time" id="dispSunrise">05:44 AM</span>
+            </div>
+            <div class="timing-col">
+              <span class="icon">🌇</span>
+              <span class="label">Sunset</span>
+              <span class="time" id="dispSunset">07:11 PM</span>
+            </div>
+          </div>
+
+          <div class="day-length-box">
+            <span class="day-length-lbl">Day length: <strong id="dispDayLength">13h 27m</strong></span>
+            <span class="day-length-diff" id="dispDayLengthDiff">+45s compared to yesterday</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS GRID CARD -->
+      <section class="grid-card stats-grid-card glass-card skeleton-container" id="statsCard">
+        <h3 class="card-title">Climatic Metrics</h3>
+        <div class="metrics-grid">
+          
+          <div class="metric-item">
+            <div class="icon-wrap">💧</div>
+            <div class="item-details">
+              <span class="label">Humidity</span>
+              <span class="value" id="dispHumidity">88%</span>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="icon-wrap">👁️</div>
+            <div class="item-details">
+              <span class="label">Visibility</span>
+              <span class="value" id="dispVisibility">4.5 km</span>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="icon-wrap">⏱️</div>
+            <div class="item-details">
+              <span class="label">Pressure</span>
+              <span class="value" id="dispPressure">1004 hPa <span class="trend-arrow" id="dispPressureTrend">↓</span></span>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="icon-wrap">🌡️</div>
+            <div class="item-details">
+              <span class="label">Dew Point</span>
+              <span class="value" id="dispDewPoint">26°C</span>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="icon-wrap" id="cloudCoverIcon">☁️</div>
+            <div class="item-details">
+              <span class="label">Cloud Cover</span>
+              <span class="value" id="dispCloudCover">92%</span>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="icon-wrap">🌧️</div>
+            <div class="item-details">
+              <span class="label">Precipitation</span>
+              <span class="value" id="dispPrecipitation">12 mm</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- UV INDEX CARD -->
+      <section class="grid-card uv-card glass-card skeleton-container" id="uvCard">
+        <h3 class="card-title">UV Index</h3>
+        <div class="uv-content">
+          <div class="uv-meter">
+            <span class="uv-num" id="dispUvVal">6</span>
+            <span class="uv-rating-badge uv-high" id="dispUvRating">High</span>
+          </div>
+          <!-- UV Progress bar gradient -->
+          <div class="uv-progress-container">
+            <div class="uv-progress-fill" id="uvProgressFill" style="width: 50%;"></div>
+          </div>
+          <p class="uv-advice" id="dispUvAdvice">Safe sun exposure: ~25-35 minutes. Protection required.</p>
+        </div>
+      </section>
+
+      <!-- MOON PHASE CARD -->
+      <section class="grid-card moon-card glass-card skeleton-container" id="moonCard">
+        <h3 class="card-title">Moon Phase</h3>
+        <div class="moon-content" id="moonCardContent" title="Waxing Gibbous">
+          <div class="moon-visual">
+            <svg class="moon-svg" viewBox="0 0 100 100">
+              <defs>
+                <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="85%" stop-color="#fff" />
+                  <stop offset="100%" stop-color="#dddfeb" />
+                </radialGradient>
+              </defs>
+              <!-- Solid background moon circle -->
+              <circle cx="50" cy="50" r="40" fill="#111222" />
+              <!-- Lit portion -->
+              <path id="moonLitPath" d="M 50 10 A 40 40 0 0 1 50 90 A 40 40 0 0 1 50 10" fill="url(#moonGlow)" />
+              <!-- Shadow overlay mask path -->
+              <path id="moonShadowPath" d="" fill="#111222" />
+            </svg>
+          </div>
+          <div class="moon-details">
+            <div class="phase-name" id="dispMoonPhase">Waxing Gibbous</div>
+            <div class="illumination-stat">Illumination: <strong id="dispMoonIllum">78%</strong></div>
+            <div class="moon-times">
+              <div>Rise: <span id="dispMoonrise">04:12 PM</span></div>
+              <div>Set: <span id="dispMoonset">03:48 AM</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RAIN RADAR (ANIMATED CSS PLACEHOLDER) -->
+      <section class="grid-card radar-card glass-card skeleton-container" id="radarCard">
+        <h3 class="card-title">Local Rain Radar</h3>
+        <div class="radar-viewport">
+          <div class="radar-container">
+            <!-- Sweep arm -->
+            <div class="radar-sweep"></div>
+            <!-- Concentric rings -->
+            <div class="radar-ring ring-1"></div>
+            <div class="radar-ring ring-2"></div>
+            <div class="radar-ring ring-3"></div>
+            <!-- Grid crosshairs -->
+            <div class="radar-cross-x"></div>
+            <div class="radar-cross-y"></div>
+            <!-- Targets (Rain cells) simulated -->
+            <div class="radar-target target-1" id="radarTarget1"></div>
+            <div class="radar-target target-2" id="radarTarget2"></div>
+            <div class="radar-target target-3" id="radarTarget3"></div>
+          </div>
+          <span class="radar-status-msg">Live sweep: Active (300 km range)</span>
+        </div>
+      </section>
+
+      <!-- EXPORT / ACTIONS CARD -->
+      <section class="grid-card actions-card glass-card skeleton-container" id="actionsCard">
+        <h3 class="card-title">Share Weather Status</h3>
+        <p class="actions-desc">Generate a beautifully formatted postcard image of Mausam's current weather readings for social sharing.</p>
+        <div class="actions-buttons-row">
+          <button class="btn-primary glass-btn" id="exportCardBtn">
+            <span class="icon">📥</span> Download Postcard
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <div class="footer-credit">
+          <span class="dev-by">Developed by</span>
+          <span class="dev-name">ADITI WALWEKAR</span>
+          <span class="dev-divider">|</span>
+          <span class="dev-date">July 2026</span>
+        </div>
+        <p class="footer-legal">© 2026 Mausam Dashboard. All simulated models calibrated to Indian Standard Climate Patterns (CPCB & IMD standards).</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SETTINGS MODAL DIALOG -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2>Dashboard Settings</h2>
+        <button class="close-modal-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <div class="setting-row">
+          <div class="setting-desc">
+            <h3>Temperature Unit</h3>
+            <p>Choose Celsius or Fahrenheit as default temperature reading.</p>
+          </div>
+          <div class="setting-control">
+            <select id="modalUnitSelect" class="glass-input">
+              <option value="C">Celsius (°C)</option>
+              <option value="F">Fahrenheit (°F)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-desc">
+            <h3>Animation Intensity</h3>
+            <p>Adjust visual particle effect density to optimize system battery/GPU performance.</p>
+          </div>
+          <div class="setting-control">
+            <select id="animationIntensitySelect" class="glass-input">
+              <option value="high">High (Dynamic overlays & physics)</option>
+              <option value="medium">Medium (Moderate particles)</option>
+              <option value="low">Low (Battery Saver Mode)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-desc">
+            <h3>Severe Weather Alerts</h3>
+            <p>Enable alerts bar notification warning cycles for heatwaves, cyclones, and air emergency.</p>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="alertNotificationsCheckbox" checked>
+            <label for="alertNotificationsCheckbox" class="toggle-checkbox-label"></label>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary glass-btn" id="resetSettingsBtn">Restore Defaults</button>
+        <button class="btn-primary glass-btn" id="saveSettingsBtn">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen Canvas for Card Exporter Rendering -->
+  <canvas id="exportCanvas" width="1200" height="630" style="display:none;"></canvas>
+
+  <!-- JavaScript file -->
+  <script src="script.js"></script>
+</body>
+</html>
