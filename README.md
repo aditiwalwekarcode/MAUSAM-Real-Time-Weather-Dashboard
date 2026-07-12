@@ -1,7 +1,7 @@
 # Mausam 🌦️
 
 Mausam is a premium, real-time simulated weather dashboard built entirely using vanilla frontend technologies (HTML5, CSS3, and modern JavaScript). It features a glassmorphic aesthetic, seasonal climate simulation models tailored to Indian patterns, background physics engine canvas overlays, and an image postcard sharing system.
-
+https://mausam-weather-dashboard.vercel.app/
 ---
 
 ## 🚀 Key Features
@@ -14,6 +14,12 @@ Mausam is a premium, real-time simulated weather dashboard built entirely using 
 - **Premium Themes**: Supports automatic timezone theme transitioning as well as manual Light and Dark mode overrides.
 
 ---
+
+##  Screenshots of the projects
+
+<img width="1892" height="846" alt="image" src="https://github.com/user-attachments/assets/5fc462fe-dbf3-432b-9c4a-33a238ac9925" />
+<img width="1901" height="713" alt="image" src="https://github.com/user-attachments/assets/cffcbcb0-dff8-474d-a9af-d1fb31495b04" />
+<img width="1781" height="823" alt="image" src="https://github.com/user-attachments/assets/762235da-7008-4d76-acca-198d4544ed9e" />
 
 ## 📂 File Architecture
 
